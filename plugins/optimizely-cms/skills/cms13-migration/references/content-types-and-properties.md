@@ -1,5 +1,7 @@
 # Content Types and Property Definitions Breaking Changes (CMS 12 → CMS 13)
 
+Load this file when content type, property definition, tab definition, block type, or Dynamic Property APIs fail to compile, or when a definition name was auto-migrated by the database upgrade.
+
 ## Content type / property naming validation
 
 CMS 13 enforces strict naming rules on `ContentType.Name`, `PropertyDefinition.Name`, `PropertyDefinitionType.Name`, and `TabDefinition.Name`:

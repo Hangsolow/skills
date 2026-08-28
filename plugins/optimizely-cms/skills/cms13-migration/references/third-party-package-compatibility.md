@@ -1,6 +1,8 @@
 # Third-Party Package Compatibility (CMS 12 → CMS 13)
 
-Known incompatible packages identified during real-world CMS 13 upgrade testing. For the most current compatibility status, check [nuget.optimizely.com](https://nuget.optimizely.com/).
+Load this file when removing or upgrading a third-party package during Step 2, or when a removed package leaves orphaned content types, scheduled jobs, or missing transitive dependencies behind.
+
+Known incompatible packages identified during real-world CMS 13 upgrade testing. For the most current compatibility status, check [nuget.optimizely.com](https://nuget.optimizely.com/) and [optimizely-third-party-packages-breaking-changes](https://docs.developers.optimizely.com/content-management-system/v13.0.0-CMS/docs/optimizely-third-party-packages-breaking-changes).
 
 ---
 

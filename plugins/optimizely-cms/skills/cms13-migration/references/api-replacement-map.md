@@ -1,5 +1,7 @@
 # API Replacement Map (CMS 12 → CMS 13)
 
+Load this file when a compile error names a CMS 12 type, method, event, or namespace and no workflow step covers it. Look the symbol up here before reading a topic reference.
+
 Quick-reference tables for migrating types, methods, events, namespaces, and packages.
 
 ---
@@ -49,7 +51,7 @@ Quick-reference tables for migrating types, methods, events, namespaces, and pac
 | `RenderSettings.CustomTag` | `RenderSettings.CustomTagName` | Direct replacement |
 | `RenderSettings.ChildrenCustomTag` | `RenderSettings.ChildrenCustomTagName` | Direct replacement |
 | `VirtualPathResolver.Instance.Method()` | `VirtualPathUtilityEx.Method()` | Static class, no `.Instance` |
-| `SiteDefinition.Current.StartPage` | `IApplicationResolver.GetByContext()?.EntryPoint` | Inject `IApplicationResolver` |
+| `SiteDefinition.Current.StartPage` | `ContentReference.StartPage` | Upstream map still shows `IApplicationResolver.GetByContext()?.EntryPoint` — superseded preview guidance, use only for explicit application context |
 | `SiteDefinition.Current.RootPage` | `ContentReference.RootPage` | Direct replacement |
 | `UIPathResolver.Instance` | Inject `UIPathResolver` | Use service container |
 | `ConstructorParameterResolver.Instance` | Inject from service container | Use service container |
@@ -111,7 +113,7 @@ These were transitive in CMS 12. Add `<PackageReference>` explicitly in CMS 13:
 |---|---|
 | `EPiServer.Shell.Telemetry` / `TelemetryOptions` | Entirely removed |
 | `SearchProvidersManager` | Made internal |
-| `SiteDefinition.Current.StartPage` (static) | Use `IApplicationResolver` |
+| `SiteDefinition.Current.StartPage` (static) | Use `ContentReference.StartPage` |
 | Dynamic Properties (all) | Feature removed |
 | Plugin system (`PlugInAttribute`, `ScheduledPlugInAttribute`) | Use `ScheduledJobAttribute` for jobs |
 | `Castle.Windsor` dependency | Add explicit package if needed |
@@ -137,7 +139,7 @@ These were transitive in CMS 12. Add `<PackageReference>` explicitly in CMS 13:
 | `AddCmsCore()` namespace error | `using EPiServer.DependencyInjection;` |
 | `AddCmsAspNetIdentity()` not found | `using EPiServer.DependencyInjection;` (same namespace — add even if `AddCmsCore` already works) |
 | `IValidate<T>` not picked up | `services.AddCmsValidator<T>()` |
-| `context.Locate.Advanced.GetInstance<T>()` fails | `IServiceLocator` is removed; replace with `context.Services.GetInstance<T>()` |
+| `context.Locate.Advanced.GetInstance<T>()` fails | `IServiceLocator` is removed; replace with `context.Services.GetRequiredService<T>()` |
 | `'IContentRouteHelper' does not contain 'Page'` | Use `PageContext.Content` — `PageContext` exposes `.Content` directly in controller base classes |
 | `'PageData.PageLink' is obsolete` warning | Replace with `page.ContentLink` throughout code and views |
 | `IVisitorGroupRepository` / visitor group criteria not found at runtime | Add `services.AddVisitorGroupsMvc()` and `services.AddVisitorGroupsUI()` |
