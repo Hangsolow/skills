@@ -1,5 +1,7 @@
 # Sites, Applications, and Routing Breaking Changes (CMS 12 → CMS 13)
 
+Load this file when `SiteDefinition`, `UriSupport`, routing events, URL generation, or CMS UI paths fail to compile or resolve after the upgrade.
+
 ## `SiteDefinition` → `Application` model
 
 `SiteDefinition` is replaced by `Application`. `ISiteDefinitionResolver` is replaced by `IApplicationResolver`. A shim layer supports gradual migration.
@@ -28,20 +30,32 @@ var app = _appResolver.GetByContent(contentRef, false);
 
 ## `SiteDefinition.Current.StartPage` — static singleton removed
 
+The static properties have direct `ContentReference` replacements. They no longer need a resolver, and they now return `ContentReference` rather than `PageReference`.
+
 ```csharp
 // Before
 var startPageRef = SiteDefinition.Current.StartPage;
 
-// After — inject IApplicationResolver
-private readonly IApplicationResolver _appResolver;
-var startPageRef = (_appResolver.GetByContext() as IRoutableApplication)?.EntryPoint
-    ?? ContentReference.RootPage;
+// After
+var startPageRef = ContentReference.StartPage;
 ```
 
 | Before | After |
 |---|---|
-| `SiteDefinition.Current.StartPage` | `IApplicationResolver.GetByContext()` as `IRoutableApplication` → `.EntryPoint` |
+| `SiteDefinition.Current.StartPage` | `ContentReference.StartPage` |
 | `SiteDefinition.Current.RootPage` | `ContentReference.RootPage` |
+| `SiteDefinition.Current.WasteBasket` | `ContentReference.WasteBasket` |
+
+The setter on `ContentReference.StartPage` is obsoleted.
+
+**Advanced scenarios only.** When you need the entry point of a specific resolved application rather than the current request's start page, go through the resolver:
+
+```csharp
+private readonly IApplicationResolver _appResolver;
+var entryPoint = (_appResolver.GetByContext() as IRoutableApplication)?.EntryPoint;
+```
+
+The published API replacement map still lists this resolver form as the replacement for `StartPage`. That is superseded CMS 13 preview guidance — prefer `ContentReference.StartPage`.
 
 ---
 
@@ -88,7 +102,14 @@ var uiUrl = _uiPathResolver.UIUrl;
 
 ## UI URL path change: `/EPiServer/` → `/Optimizely/`
 
-The default UI segment changed. Update any bookmarks, integrations, or hard-coded references:
+The default UI segment changed. The admin entry point additionally depends on the authentication setup:
+
+| Hosting | Admin path |
+|---|---|
+| DXP-hosted with Opti ID | `/ui/CMS` |
+| Self-hosted without Opti ID | `/Optimizely/CMS` |
+
+Module paths dropped the EPiServer branding. Update any bookmarks, integrations, health checks, or hard-coded references:
 
 | CMS 12 path | CMS 13 path |
 |---|---|

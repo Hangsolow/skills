@@ -1,5 +1,7 @@
 # Security and Access Control Breaking Changes (CMS 12 → CMS 13)
 
+Load this file when `PrincipalInfo`, ACL types, preview tokens, the approval engine, or content security events fail to compile, or when a programmatic publish starts throwing `ValidationException`.
+
 ## `PrincipalInfo` changes
 
 | Before | After |

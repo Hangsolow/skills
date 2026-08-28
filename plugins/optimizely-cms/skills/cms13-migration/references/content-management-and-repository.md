@@ -1,5 +1,7 @@
 # Content Management and Repository Breaking Changes (CMS 12 → CMS 13)
 
+Load this file when `IContentRepository`, `ContentProvider`, `ContentArea`, `XhtmlString`, property types, content versioning, validation, or `SaveAction` behave differently or fail to compile after the upgrade.
+
 ## `IContentRepository` new methods
 
 Three new methods were added — update any custom implementations:

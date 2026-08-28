@@ -1,5 +1,7 @@
 # Framework and Platform Breaking Changes (CMS 12 → CMS 13)
 
+Load this file for .NET 10 and NuGet restructuring details, dependency injection changes, resolving services where constructor injection is unavailable, serialization, `InitializationEngine`, blobs, cache, logging, and nullable annotation fallout.
+
 ## .NET version
 
 CMS 13 requires **.NET 10**. Update every `.csproj`:
@@ -72,6 +74,72 @@ The following obsolete types are removed — replace with constructor injection:
 - `ServiceLocatorExtensions`, `ServiceLocatorImplBase`
 - `AutoDiscovery.IServiceLocatorFactory`, `ServiceLocatorFactoryAttribute`
 - `IServiceCollection` extension methods that duplicate `Microsoft.Extensions.DependencyInjection` methods
+
+---
+
+## Resolving services where constructor injection is unavailable
+
+`ServiceLocator.Current` still exists and now returns `IServiceProvider`, but the `GetInstance<T>()` extension is gone with `ServiceLocatorExtensions`. Use `GetRequiredService<T>()` from `Microsoft.Extensions.DependencyInjection`.
+
+Three contexts cannot use constructor injection at all:
+
+### Razor page base classes
+
+`RazorPage<TModel>` has no DI-aware constructor. Resolve on demand from the request service provider via the inherited `Context` property.
+
+```csharp
+// Before
+public class MyPageBase : RazorPage<TModel>
+{
+    private readonly MyService _svc;
+    public MyPageBase() { _svc = ServiceLocator.Current.GetInstance<MyService>(); }
+    protected void UseService() => _svc.DoSomething();
+}
+
+// After
+public class MyPageBase : RazorPage<TModel>
+{
+    protected void UseService()
+        => Context.RequestServices.GetRequiredService<MyService>().DoSomething();
+}
+```
+
+### Static extension methods taking `IHtmlHelper`
+
+The helper carries `HttpContext` — use it instead of the service locator.
+
+```csharp
+// Before
+var contentLoader = ServiceLocator.Current.GetInstance<IContentLoader>();
+
+// After
+var contentLoader = helper.ViewContext.HttpContext.RequestServices.GetRequiredService<IContentLoader>();
+```
+
+### `ContentData` subclasses
+
+Page and block types are not resolved from the container, so overrides like `SetDefaultValues` must use the static shim.
+
+```csharp
+// Before
+NewsList.Heading = ServiceLocator.Current.GetInstance<LocalizationService>().GetString("/key");
+
+// After
+using Microsoft.Extensions.DependencyInjection;
+NewsList.Heading = ServiceLocator.Current.GetRequiredService<LocalizationService>().GetString("/key");
+```
+
+### `IConfigurableModule.Initialize`
+
+`InitializationEngine.Locate` returned `IServiceLocator`, which is removed, so `context.Locate.Advanced.GetInstance<T>()` no longer compiles.
+
+```csharp
+// Before
+var events = context.Locate.Advanced.GetInstance<ITemplateResolverEvents>();
+
+// After
+var events = context.Services.GetRequiredService<ITemplateResolverEvents>();
+```
 
 ---
 
